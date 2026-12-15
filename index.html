@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LecturaClara — Asistente de Lectura Adaptada</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><b>L</b> LecturaClara</div>
+  <div class="hr">
+    <span id="step" aria-live="polite"></span>
+    <nav id="nav" aria-label="Principal">
+      <button data-n="1">Inicio</button>
+      <button data-n="2">Mis perfiles</button>
+      <button data-n="h">Ayuda</button>
+    </nav>
+  </div>
+</header>
+
+<div id="dbar">
+  <span>LecturaClara · Panel docente</span>
+  <button onclick="show(1)">Docente · volver al inicio</button>
+</div>
+
+<main id="app">
+
+<!-- PANTALLA 1: INICIO Y BIBLIOTECA -->
+<section id="s1">
+  <h1 class="t">¿Qué vas a leer hoy?</h1>
+  <p class="sb">Pega un texto, sube un archivo o elige una lectura de la biblioteca y lo adaptamos a cómo lees mejor.</p>
+  <div class="cols c21">
+    <div class="card">
+      <h3>Tu texto</h3>
+      <label for="txt" class="hid">Tu texto</label>
+      <textarea id="txt" placeholder="Pega aquí el texto que quieres leer…"></textarea>
+      <div class="row">
+        <button class="b" id="up">Subir archivo (.txt, .pdf)</button>
+        <input id="file" type="file" accept=".txt,.pdf" hidden>
+        <button class="b p" id="go">Empezar a leer</button>
+      </div>
+      <strong id="prev" aria-live="polite">Vista previa: 0 palabras · 0 bloques</strong>
+      <div id="m1" role="alert"></div>
+    </div>
+    <div class="card">
+      <h3>Perfil de lectura</h3>
+      <select id="ps" aria-label="Perfil de lectura"></select>
+      <button class="lk" id="ep">Editar perfil</button>
+      <hr>
+      <h4>¿Primera vez?</h4>
+      <p class="mut" style="margin:0 0 8px">Un cuestionario de 2 minutos sugiere un perfil para ti.</p>
+      <button class="b w" id="qz">Cuestionario de preferencias</button>
+      <button class="lk" id="ex">Probar con un texto de ejemplo</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📚 Biblioteca de lecturas</h3>
+    <div id="lv" class="row" style="justify-content:flex-start" role="group" aria-label="Elegir público"></div>
+    <div id="lib" class="lib"></div>
+    <div id="sug" class="msg" hidden></div>
+  </div>
+  <div class="card row" id="cont" hidden>
+    <div style="min-width:200px"><span class="mut">Continuar leyendo</span><br><strong id="ct"></strong></div>
+    <div style="flex:1;min-width:140px"><progress id="cp" value="1" max="1" aria-label="Progreso"></progress></div>
+    <button class="b p" id="rs">Reanudar</button>
+  </div>
+</section>
+
+<!-- PANTALLA 2: CONFIGURACIÓN DE PERFIL Y VOCES -->
+<section id="s2">
+  <div class="row">
+    <h1 class="t" style="font-size:30px;margin:0">Configura tu lectura</h1>
+    <strong id="pnm"></strong>
+  </div>
+  <div class="cols c11">
+    <div class="card">
+      <h3>Tipografía</h3>
+      <div class="pills" id="pfs">
+        <button class="pill" data-f="Lexend">Lexend</button>
+        <button class="pill" data-f="Atkinson Hyperlegible">Atkinson</button>
+        <button class="pill" data-f="Arial">Arial</button>
+      </div>
+      <div class="lab"><label for="psz">Tamaño del texto</label><output id="o_size"></output></div>
+      <input type="range" id="psz" min="14" max="32" step="1">
+      <div class="lab"><label for="plh">Interlineado</label><output id="o_lh"></output></div>
+      <input type="range" id="plh" min="1.4" max="2.4" step=".1">
+      <div class="lab"><label for="pls">Espaciado entre letras</label><output id="o_ls"></output></div>
+      <input type="range" id="pls" min="0" max=".12" step=".01">
+      <div class="lab"><label for="pcw">Ancho de columna</label><output id="o_cw"></output></div>
+      <input type="range" id="pcw" min="40" max="80" step="1">
+
+      <h3 style="margin-top:14px">Tema de color</h3>
+      <div class="sws" id="ths"></div>
+
+      <h3 style="margin-top:18px">🎙️ Voz y lectura en voz alta</h3>
+      <label for="p_voice" class="lab">Tipo de voz</label>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <select id="p_voice" aria-label="Seleccionar voz"></select>
+        <button class="b" type="button" id="v_test" title="Escuchar muestra de voz">🔊 Probar</button>
+      </div>
+      <div class="lab"><label for="p_rate">Velocidad de voz</label><output id="o_rate"></output></div>
+      <input type="range" id="p_rate" min=".5" max="2" step=".25">
+      <div class="lab"><label for="p_pitch">Tono de voz (grave / agudo)</label><output id="o_pitch"></output></div>
+      <input type="range" id="p_pitch" min=".6" max="1.4" step=".1">
+
+      <label for="pn" class="lab">Nombre del perfil</label>
+      <input type="text" id="pn">
+      <div class="row">
+        <button class="b" id="rst">Restablecer</button>
+        <button class="b p" id="sv">Guardar perfil</button>
+      </div>
+      <div id="m2" class="mut" role="status"></div>
+    </div>
+
+    <div class="card">
+      <h3>Vista previa en vivo</h3>
+      <div class="pv">
+        <div class="read">
+          <span class="s">La memoria de trabajo es el sistema cognitivo que mantiene y manipula información durante unos segundos.</span>
+          <span class="s on">Gracias a ella podemos seguir el hilo de una lectura</span>
+          <span class="s">y relacionar ideas.</span>
+        </div>
+      </div>
+      <p class="mut">Los cambios visuales y de voz se aplican al instante.</p>
+      <strong id="lg"></strong>
+      <div class="lvl" aria-hidden="true"><i id="lgb"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- PANTALLA 3: LECTOR ADAPTADO -->
+<section id="s3">
+  <div id="pz" class="banner" hidden role="alert">
+    <div><strong id="pzt"></strong><br><span>Puedes posponerla o desactivar los avisos.</span></div>
+    <div class="row" style="margin:0">
+      <button class="b p" id="pz5">Pausar 5 min</button>
+      <button class="b" id="pzx">Seguir</button>
+    </div>
+  </div>
+  <div class="tb">
+    <button class="lk" onclick="show(1)">‹ Volver</button>
+    <strong id="ttl"></strong>
+    <strong class="r" id="bn"></strong>
+  </div>
+  <progress id="bar" value="1" max="1" aria-label="Progreso por bloques"></progress>
+
+  <div class="cols c32" id="cols3" style="margin-top:14px">
+    <div class="card">
+      <span id="fp">Modo enfoque activo</span>
+      <div id="rd" class="read"></div>
+    </div>
+    <div class="card" id="sumc">
+      <h3 id="sh">Resumen del bloque</h3>
+      <ul id="sum" style="padding-left:20px;margin:0 0 12px"></ul>
+      <span class="mut">Palabras clave</span>
+      <div id="kw" class="chips" style="margin:6px 0 10px"></div>
+      <button class="lk" id="sl">Editar resumen</button>
+    </div>
+  </div>
+
+  <div id="m3" role="alert"></div>
+
+  <div class="card bar">
+    <div class="ctl">
+      <button class="rb" id="pv" aria-label="Línea anterior" title="Línea anterior">◀</button>
+      <button class="rb big" id="pl2" aria-label="Reproducir" title="Reproducir">▶</button>
+      <button class="rb" id="nx" aria-label="Línea siguiente" title="Línea siguiente">▶</button>
+    </div>
+    <div class="nf" style="min-width:190px;max-width:250px">
+      <label for="vsel">Tipo de voz</label>
+      <select id="vsel" style="min-height:38px;padding:4px 8px;font-size:14px"></select>
+    </div>
+    <div class="nf">
+      <label for="rate">Velocidad</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="range" id="rate" min=".5" max="2" step=".25" value="1" style="width:100px">
+        <output id="ro">1.0×</output>
+      </div>
+    </div>
+    <div class="nf">
+      <label for="pitch">Tono</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="range" id="pitch" min=".6" max="1.4" step=".1" value="1" style="width:90px">
+        <output id="po">1.0</output>
+      </div>
+    </div>
+    <div class="nf">
+      <span id="fl">Modo enfoque</span>
+      <button class="sw" id="foc" role="switch" aria-checked="false" aria-labelledby="fl"></button>
+    </div>
+    <div class="nf">
+      <span>Pausa en</span>
+      <button id="tm" title="Toca para simular el aviso de pausa">20:00</button>
+    </div>
+    <button class="b p" id="next">Siguiente bloque ›</button>
+    <div class="foc-only">
+      <strong id="bf"></strong>
+      <button class="b" id="fx">Salir del modo enfoque (Esc)</button>
+    </div>
+  </div>
+</section>
+
+<!-- PANTALLA 5: EVALUACIÓN INTERACTIVA -->
+<section id="s5">
+  <div class="row">
+    <div>
+      <h1 class="t" style="font-size:30px;margin:0">Comprueba lo que entendiste</h1>
+      <span class="mut" id="qs2"></span>
+    </div>
+    <div id="dots" aria-hidden="true"></div>
+  </div>
+  <div class="cols c21">
+    <div class="card">
+      <span class="qtype-tag" id="qtype"></span>
+      <h3 id="qt" style="font-size:21px;line-height:1.4"></h3>
+      <div id="qo"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="b" id="qa">‹ Anterior</button>
+        <div style="display:flex;gap:10px">
+          <button class="b" id="qrst" hidden>↺ Reiniciar orden</button>
+          <button class="b p" id="qc">Comprobar</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Ayudas</h3>
+      <button class="b w" id="qsn">🔊 Escuchar pregunta y opciones</button>
+      <button class="b w" id="qsm">💡 Ver pista / resumen del bloque</button>
+      <button class="lk" onclick="show(3)">‹ Volver al texto</button>
+      <div id="aid" class="gbox" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PANTALLA 6: RESULTADOS -->
+<section id="s6">
+  <h1 class="t" style="font-size:30px">Resultados de tu sesión</h1>
+  <div class="cols c3">
+    <div class="card stat"><span>Comprensión</span><b id="r1"></b></div>
+    <div class="card stat"><span>Tiempo de lectura</span><b id="r2"></b></div>
+    <div class="card stat"><span>Bloques releídos</span><b id="r3"></b></div>
+  </div>
+  <div class="cols c32">
+    <div class="card">
+      <h3>Qué repasar</h3>
+      <div id="rr"></div>
+      <p class="mut" style="margin:14px 0 0">Tiempo por bloque</p>
+      <div id="ch" class="chart"></div>
+    </div>
+    <div class="card">
+      <h3>Tu perfil de lectura</h3>
+      <div id="rp" style="line-height:1.9"></div>
+      <button class="b p w" id="sp" style="margin-top:14px">Guardar cambios al perfil</button>
+      <button class="b w" id="exd">Exportar mis datos</button>
+      <button class="b w" onclick="show(1)">📚 Leer otra lectura</button>
+      <textarea id="exo" hidden readonly aria-label="Datos exportados" style="min-height:120px;margin-top:8px"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- PANTALLA 7: PANEL DOCENTE -->
+<section id="s7">
+  <div class="dl">
+    <div class="side" role="tablist" aria-label="Panel docente">
+      <button aria-current="true">Textos</button>
+      <button>Preguntas</button>
+      <button>Paquetes</button>
+      <button>Resultados</button>
+    </div>
+    <div>
+      <h1 class="t" style="font-size:30px">Paquete de lectura</h1>
+      <div class="cols c11">
+        <div class="card">
+          <h3>1. Descarga la plantilla</h3>
+          <button class="b" id="dp">Descargar plantilla</button>
+          <textarea id="dtp" hidden readonly aria-label="Plantilla" style="min-height:110px;margin-top:8px"></textarea>
+          <h3 style="margin-top:16px">2. Carga el archivo completado</h3>
+          <div class="dz" id="dz" tabindex="0" role="button">Suelta aquí el archivo (.csv o .json)</div>
+          <input id="df" type="file" accept=".csv,.json,.txt" hidden>
+          <h3 style="margin-top:16px">Vista previa de preguntas</h3>
+          <div id="dq"></div>
+          <button class="b p w" id="de" style="margin-top:10px">3. Exportar paquete de lectura</button>
+          <textarea id="dout" hidden readonly aria-label="Paquete exportado" style="min-height:120px;margin-top:8px"></textarea>
+        </div>
+        <div class="card">
+          <h3>Resultados agregados</h3>
+          <button class="b w" id="ri">Importar resultados (.csv)</button>
+          <input id="rf" type="file" accept=".csv,.txt" hidden>
+          <div class="cols c11" style="margin-top:10px">
+            <div class="card stat" style="background:var(--soft);padding:10px 14px;margin:0"><span>Participantes</span><b id="dpn" style="font-size:30px"></b></div>
+            <div class="card stat" style="background:var(--soft);padding:10px 14px;margin:0"><span>Comprensión media</span><b id="dpm" style="font-size:30px"></b></div>
+          </div>
+          <p class="mut" style="margin:14px 0 0">Comprensión por pregunta</p>
+          <div id="dch" class="chart"></div>
+          <p class="mut">Datos anónimos, sin nombres. Datos de ejemplo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer id="ft">
+  Tus datos se quedan en este dispositivo; las métricas anónimas son opcionales.
+  <button class="lk" id="lc">Leer consentimiento</button> ·
+  <button class="lk" onclick="show(7)">Panel docente</button>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- DIÁLOGOS MODALES -->
+<dialog id="help" aria-labelledby="ht0">
+  <h2 id="ht0" style="margin-top:0">❓ Ayuda y heurísticas de Nielsen</h2>
+  <h3>Atajos del lector</h3>
+  <p><kbd>Espacio</kbd> audio · <kbd>←</kbd> <kbd>→</kbd> líneas · <kbd>N</kbd> siguiente bloque · <kbd>F</kbd> enfoque · <kbd>Esc</kbd> salir del enfoque · <kbd>?</kbd> ayuda</p>
+  <h3>Cómo aplica LecturaClara las 10 heurísticas</h3>
+  <table id="ht"></table>
+  <div class="row" style="justify-content:flex-start"><button class="b p" onclick="$('#help').close()">Cerrar</button></div>
+</dialog>
+
+<dialog id="cdlg" aria-labelledby="ct0">
+  <h2 id="ct0" style="margin-top:0">Consentimiento informado</h2>
+  <p>Tu texto se procesa en tu dispositivo y no se envía a ningún servidor. Si aceptas, se registran métricas anónimas (tiempo, pausas, relecturas) sin texto ni datos personales. Puedes exportarlas o borrarlas cuando quieras (LOPDP).</p>
+  <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input type="checkbox" id="cons" style="width:22px;height:22px"> Acepto el registro de métricas anónimas</label>
+  <div class="row" style="justify-content:flex-start">
+    <button class="b p" onclick="$('#cdlg').close()">Listo</button>
+    <button class="b" id="del">Borrar mis datos</button>
+  </div>
+</dialog>
+
+<dialog id="qdlg" aria-labelledby="qd0">
+  <h2 id="qd0" style="margin-top:0">Cuestionario de preferencias</h2>
+  <label for="q1" class="lab">¿Qué te cuesta más al leer?</label>
+  <select id="q1">
+    <option value="letras">Se me confunden las letras o pierdo la línea</option>
+    <option value="atencion">Me distraigo con facilidad</option>
+    <option value="ambas">Ambas cosas</option>
+  </select>
+  <label for="q2" class="lab">¿Qué fondo te resulta más cómodo?</label>
+  <select id="q2">
+    <option value="crema">Crema</option>
+    <option value="azul">Azul claro</option>
+    <option value="oscuro">Oscuro</option>
+    <option value="contraste">Alto contraste</option>
+  </select>
+  <label for="q3" class="lab">¿Qué ritmo prefieres?</label>
+  <select id="q3">
+    <option value="lento">Lento, letra más grande</option>
+    <option value="normal">Normal</option>
+  </select>
+  <div class="row" style="justify-content:flex-start">
+    <button class="b p" id="qgo">Sugerir perfil</button>
+    <button class="b" onclick="$('#qdlg').close()">Cancelar</button>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
